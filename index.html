@@ -178,6 +178,29 @@ p, ul { margin: 0; }
 .job p { color: #b9c3bf; margin-top: 8px; font-size: 15px; }
 .award { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; font-size: 13px; padding: 4px 12px; border-radius: 999px; border: 1px solid rgba(245, 179, 1, 0.45); background: rgba(245, 179, 1, 0.1); }
 
+
+/* receipt CV */
+.cv-wrap { min-height: 90vh; display: flex; align-items: center; justify-content: flex-end; padding-block: 40px 80px; }
+.cv-side { display: flex; flex-direction: column; align-items: center; gap: 18px; width: min(100%, 420px); }
+.printer { width: 100%; height: 26px; border-radius: 14px; background: linear-gradient(#1b2220, #0d1211); border: 1px solid var(--line); position: relative; z-index: 2;
+  box-shadow: 0 10px 30px -10px rgba(0,0,0,.8); }
+.printer::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 5px; height: 4px; border-radius: 4px; background: #000; }
+.printer::before { content: ""; position: absolute; right: 18px; top: 9px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+.receipt { width: calc(100% - 36px); margin-top: -22px; padding: 30px 22px 34px; background: #f3f1ea; color: #1b1b19; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.55;
+  min-height: 120px; box-shadow: 0 30px 60px -25px rgba(0,0,0,.9);
+  clip-path: polygon(0 0,100% 0,100% calc(100% - 8px),96% 100%,92% calc(100% - 8px),88% 100%,84% calc(100% - 8px),80% 100%,76% calc(100% - 8px),72% 100%,68% calc(100% - 8px),64% 100%,60% calc(100% - 8px),56% 100%,52% calc(100% - 8px),48% 100%,44% calc(100% - 8px),40% 100%,36% calc(100% - 8px),32% 100%,28% calc(100% - 8px),24% 100%,20% calc(100% - 8px),16% 100%,12% calc(100% - 8px),8% 100%,4% calc(100% - 8px),0 100%); }
+.receipt .ln { display: block; white-space: pre-wrap; opacity: 0; animation: feed .25s ease forwards; }
+.receipt .ln.c { text-align: center; }
+.receipt .ln.b { font-weight: 700; }
+.receipt .ln.rule { border-top: 1px dashed #77756c; height: 0; margin: 6px 0; }
+@keyframes feed { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.cv-btns { display: flex; gap: 10px; }
+.cv-btns button { padding: 9px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.2); background: rgba(9,12,13,.6); color: var(--fg); font: inherit; font-size: 13px; cursor: pointer; transition: border-color .2s, color .2s; }
+.cv-btns button:hover { border-color: var(--accent); color: var(--accent); }
+@media (max-width: 900px) { .cv-wrap { min-height: auto; padding-top: 30vh; justify-content: center; } }
+@media print { body > *:not(main) { display: none !important; } #gl, .vignette, .progress, .bar-shell, footer, section:not(#cv), .stats, .sec-head, .cv-btns, .printer { display: none !important; }
+  .receipt { clip-path: none; width: 100%; margin: 0; box-shadow: none; } .receipt .ln { opacity: 1 !important; animation: none !important; } .cv-wrap { display: block; } }
+
 /* contact */
 .contact { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding-block: 120px 60px; }
 .contact h2 { font-size: clamp(3rem, 10vw, 7.5rem); font-weight: 600; letter-spacing: -0.045em; text-shadow: 0 2px 40px rgba(5, 6, 7, 0.9); margin-top: 18px; }
@@ -241,6 +264,7 @@ footer a { color: var(--muted); }
       <a href="#projects">Projects</a>
       <a href="#skills">Skills</a>
       <a href="#experience">Experience</a>
+      <a href="#cv">CV</a>
       <a href="#contact" class="keep">Contact</a>
     </nav>
   </header>
@@ -505,6 +529,20 @@ footer a { color: var(--muted); }
       </div>
     </section>
 
+    <section id="cv" aria-labelledby="cv-h">
+      <div class="sec-head reveal">
+        <div class="label">Résumé</div>
+        <h2 id="cv-h">My CV, printed on a receipt</h2>
+      </div>
+      <div class="cv-wrap" data-shape="layers" data-x="-1.6">
+        <div class="cv-side">
+          <div class="printer" aria-hidden="true"></div>
+          <div class="receipt" id="receipt" role="document" aria-label="Curriculum vitae"></div>
+          <div class="cv-btns"><button type="button" id="cvReplay">Print again</button><button type="button" id="cvPrint">Save as PDF</button></div>
+        </div>
+      </div>
+    </section>
+
     <section id="contact" class="contact" data-shape="galaxy" data-x="0">
       <div class="label reveal">Contact</div>
       <h2 class="reveal">Let us talk</h2>
@@ -578,6 +616,43 @@ footer a { color: var(--muted); }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(email).then(function () { done(true); }, function () { done(false); });
     else done(false);
   });
+
+  /* ---------- Thermal-printer CV ---------- */
+  var rc = document.getElementById("receipt");
+  var cvLines = [
+    ["c b", "ALAMDAR MEHDI"], ["c", "Senior PHP Backend Engineer"], ["c", "Karachi, Pakistan"], ["rule"],
+    ["", "SUMMARY"], ["", "6+ yrs PHP 8 / MySQL. Microservices,\nREST APIs, background jobs."], ["rule"],
+    ["", "EXPERIENCE"],
+    ["b", "Senior PHP Backend Eng."], ["", "Xynotech LTD / C-LINK\nOct 2025 - Present"], ["", "Slim microservices, prod bugs\nvia Sentry + New Relic"], ["",""],
+    ["b", "Senior PHP Backend Eng."], ["", "Axle & Olio Solutions\nDec 2020 - Sep 2025"], ["", "Yii2 ecommerce, marketplace sync,\nLaravel 12 rebuild (tech lead)"], ["",""],
+    ["b", "Software Engineer"], ["", "Synergy Time\nOct 2019 - Jul 2020"], ["rule"],
+    ["", "STACK"], ["", "PHP 8, Slim, Yii2, Laravel, MySQL,\nAWS SQS/S3/ECS, Docker, PHPUnit"], ["rule"],
+    ["", "ITEMS"], ["", "Tickets handled ........... 500+\nIntegrations ............. 50+\nFaster endpoint .......... ~90%"], ["rule"],
+    ["c", "rizvialamdar2@gmail.com"], ["c", "THANK YOU - OPEN TO REMOTE ROLES"]
+  ];
+  var cvTimer = null, cvStarted = false;
+  function printCV(instant) {
+    clearTimeout(cvTimer); rc.innerHTML = "";
+    var i = 0;
+    function next() {
+      if (i >= cvLines.length) return;
+      var l = cvLines[i++], d = document.createElement("span");
+      d.className = "ln " + (l[0] === "rule" ? "rule" : l[0]);
+      if (l[0] !== "rule") d.textContent = l[1] || "\u00a0";
+      rc.appendChild(d);
+      if (instant) next(); else cvTimer = setTimeout(next, 170);
+    }
+    next();
+  }
+  var cvSec = document.getElementById("cv");
+  if ("IntersectionObserver" in window && !reduce) {
+    var cvIo = new IntersectionObserver(function (es) {
+      if (es[0].isIntersecting && !cvStarted) { cvStarted = true; printCV(false); cvIo.disconnect(); }
+    }, { threshold: 0.3 });
+    cvIo.observe(document.getElementById("receipt"));
+  } else { cvStarted = true; printCV(true); }
+  document.getElementById("cvReplay").addEventListener("click", function () { printCV(reduce); });
+  document.getElementById("cvPrint").addEventListener("click", function () { printCV(true); window.print(); });
 
   /* ---------- Particle field (raw WebGL) ---------- */
   var canvas = document.getElementById("gl");
